@@ -19,17 +19,19 @@ Les objectifs de ce projet etaient :
 
 ## Contenu du projet
 
-Mission 1 : Analyse de la base de données
+### Mission 1 : Analyse de la base de données
 - Étude de la structure de la base
 - Identification des tables
 - Analyse des relations entre les données
-Mission 2 : Écriture de requêtes SQL
+### Mission 2 : Écriture de requêtes SQL
 - Requêtes simples (SELECT, WHERE, ORDER BY…)
 - Extraction d’informations spécifiques
-Mission 3 : Requêtes avancées
+### Mission 3 : Requêtes avancées
 - Jointures (JOIN)
 - Agrégations (COUNT, SUM…)
 - Requêtes plus complexes répondant à des besoins précis
+
+---
 
 ## Technologies utilisees
 - HTML
