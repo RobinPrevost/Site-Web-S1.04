@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission 1 du rapport de la base de donnée Kdou</title>
+    <link rel="stylesheet" href="assets/style.css" type="text/css">
+</head>
+<body>
+    <header>
+        <h1>Mission 1</h1>
+        <nav>
+            <label for="toggle">☰</label>
+            <input type="checkbox" id="toggle">
+            <ul>
+                <li><a href="accueil.html">Accueil</a></li>
+                <li><a href="mission1.html">Mission 1</a></li>
+                <li><a href="mission2.html">Mission 2</a></li>
+                <li><a href="mission3.html">Mission 3</a></li>
+                <li><a href="conclusion.html">Conclusion</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <h2>Contexte</h2>
+        <p> <!--Contexte-->
+        Durant cette première mission, nous avons pris en main les données fournies
+        par Kdou à travers un classeur Excel. Ainsi nous avons pu les étudier afin de mieux les
+        comprendre et les appréhender. Dans un second temps, nous avons également eu
+        l’occasion de naviguer à travers ces données, toujours en utilisant le même logiciel.
+        </p>
+        <h2>Bilan sur l’étude des données</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                    shema relationelle
+                    </th>
+                    <th>
+                    Clé Primaire
+                    </th>
+                    <th>
+                    Clé Candidate
+                    </th>
+                    <th>
+                    Clé Etrangère
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th>
+                    Fournisseur
+                    </th>
+                    <td>
+                    N°Fournisseur
+                    </td>
+                    <td>
+                    Contact, Adresse
+                    </td>
+                    <td>
+                    N/A
+                    </td>
+                </tr>
+                <tr>
+                    <th>
+                    Produit
+                    </th>
+                    <td>
+                    Réf produit
+                    </td>
+                    <td>
+                    N/A
+                    </td>
+                    <td>
+                    N° fournisseur
+                    (Fournisseur), Code
+                    catégorie (Catégorie)
+                    </td>
+                </tr>
+                <tr>
+                    <th>
+                    Catégorie
+                    </th>
+                    <td>
+                    Code catégorie
+                    </td>
+                    <td>
+                    Nom de catégorie,
+                    Description
+                    </td>
+                    <td>
+                    N/A
+                    </td>
+                </tr>
+                <tr>
+                    <th>
+                    Clientèle
+                    </th>
+                    <td>
+                    Code client
+                    </td>
+                    <td>
+                    Société
+                    </td>
+                    <td>
+                    Code client (Clientèle)
+                    </td>
+                </tr>
+                <tr>
+                    <th>
+                    Commande
+                    </th>
+                    <td>
+                    N° commande 
+                    </td>
+                    <td>
+                    N/A
+                    </td>
+                    <td>
+                    Code client
+                    (Clientèle)
+                    </td>
+                </tr>
+                <tr>
+                    <th>
+                    Détail commande
+                    </th>
+                    <td>
+                    N/A
+                    </td>
+                    <td>
+                    N/A
+                    </td>
+                    <td>
+                    N° commande
+                    (Commande), Produit
+                    (réf produit)
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p>
+        Après avoir pris connaissance des données grâce au tableau ci-dessus, nous
+        avons navigué à travers ces dernières en proposant différents indicateurs afin de
+        vérifier leur cohérence. 
+        </p>
+
+        <h2>Analyse</h2>
+        <p>En analysant les données nous avons remarqué plusieurs anomalies et incohérences qui apparaissaient :</p>
+        <div id="analyse">
+        <p>
+        Dans le Cas de Maria Larson, certaines commandes passées en novembre 2021 n’ont pas été correctement enregistrées, car le code client a été modifié de FOLKO à FOLK0. 
+        </p>
+        <img src="assets/img/folk0_pblm.png" alt="ligne correspondent au probleme de Maria Larson">
+        <p>
+        Dans le Cas de Marc Randon, les problèmes de communication mentionnés par ce client peuvent s’expliquer par une incohérence dans les informations de contact. L’adresse, la ville et le code postal ne correspondent pas. 
+        </p>
+        <img src="assets/img/Marc_pblm.png" alt="ligne correspondent au probleme de Marc Randon">
+        <p>
+        Aussi dans la table Fournisseur, certains pays apparaissent sous des écritures différentes, ce qui touche à l’uniformité des données : on a Nederland au lieu de Pays-Bas et USA, U.S.A ou encore Etats-Unis pour désigner le même pays.
+        </p>
+        <img src="assets/img/pblm_pays.png" alt="ligne correspondent au probleme a propos des pays">
+        <p>
+        De plus, plusieurs cellules sont laissées vides dans certaines tables, ce qui crée des trous dans l’information.
+        </p>
+        <img src="assets/img/pblm_unicité.png" alt="ligne correspondent au probleme d'unicité des données">
+        </div>
+        <h2>Perspective d’améliorations</h2>
+        <p>
+        Nous pensons qu’il serait utile d’intégrer directement une colonne calculant la
+        valeur totale de chaque commande. Cela éviterait de devoir naviguer entre plusieurs
+        tables pour retrouver cette information. KDou pourrait alors analyser plus facilement
+        les dépenses de ses clients ou calculer la valeur du panier moyen par exemple.
+        Afin d’améliorer la modélisation des données, nous pourrions crée une table
+        normalisée pour les pays, codes postaux et villes ce qui permettrait d’éviter les
+        répétitions et surtout les incohérences que nous avons relevées précédemment.
+        Enfin imposer un format unique pour les noms de pays, les adresses ou les codes
+        clients (par exemple toujours en majuscules, sans accents ou variantes) serait
+        intéressant. Cela réduirait fortement les erreurs de saisie. 
+        </p>
+        <h2>Conclusion</h2>
+        <p>
+        Cette première mission nous a principalement enseigné à comprendre nos
+        données, à les manipuler pour des commandes assez simple avec un logiciel, Excel,
+        qui est ouvert à tous. Cela nous a également forgé à detecter les anomalies dans une
+        base de données ainsi qu’à y trouver des solutions. 
+        </p>
+    </main>
+</body>
+</html>

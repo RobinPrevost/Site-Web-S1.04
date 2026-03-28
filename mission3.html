@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission 3 du rapport de la base de donnée Kdou</title>
+    <link rel="stylesheet" href="assets/style.css" type="text/css">
+</head>
+<body>
+    <header>
+        <h1>Mission 3</h1>
+        <nav>
+            <label for="toggle">☰</label>
+            <input type="checkbox" id="toggle">
+            <ul>
+                <li><a href="accueil.html">Accueil</a></li>
+                <li><a href="mission1.html">Mission 1</a></li>
+                <li><a href="mission2.html">Mission 2</a></li>
+                <li><a href="mission3.html">Mission 3</a></li>
+                <li><a href="conclusion.html">Conclusion</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <h2>Contexte</h2>
+        <p>
+        Pour cette troisième et dernière mission, nous avons eu l’occasion de naviguer à
+        travers la base de données de Kdou dans une nouvelle version. En effet, nous avons
+        désormais accès à une nouvelle table nommée « Pays ». Elle permet ainsi, en plus de
+        nous dévoiler de nouvelles informations, d’éviter les répétitions et les incohérences
+        que nous avons relevées précédemment. . Ainsi, l’exploitation s’est fait, une nouvelle
+        fois, sur le logiciel Microsoft Access en langage SQL. 
+        </p>
+        <nav>
+            <label for="btn1">Requete 1</label>
+            <label for="btn2">Requete 2</label>
+            <label for="btn3">Requete 3</label>
+            <label for="btn4">Requete 4</label>    
+        </nav>
+        <input type="radio" name="btn" id="btn1" checked>
+        <input type="radio" name="btn" id="btn2">
+        <input type="radio" name="btn" id="btn3">
+        <input type="radio" name="btn" id="btn4">
+
+        <div class="contenu bloc1">
+            <h2>Énoncé</h2>
+            <p>
+            Cet indicateur va nous permettre de connaître le chiffre affaire de chaque année à
+            partir de produits provenant de fournisseurs français.
+            </p>
+            <h2>Construction</h2>
+            <p>
+            Pour obtenir cette requête, on commence par extraire l’année de chaque
+            commande afin de regrouper les ventes par période dans notre SELECT. Le chiffre
+            d’affaires est ensuite calculé en prenant le coût d’achat du produit, multiplié par le
+            coefficient de marge de sa catégorie, puis en appliquant la remise éventuelle et en
+            tenant compte de la quantité commandée, nous avons donc :
+            CA=(Prix d’achat du produit×Coefficient de marge)×(1−Remise)×Quantité
+            Toutes ces valeurs sont additionnées pour obtenir le total annuel. Ensuite les
+            différentes tables (catégories, produits, détails de commande, commandes,
+            fournisseurs et pays) sont reliées entre elles grâce aux jointures, ce qui permet de
+            croiser les informations nécessaires : la date de la commande, les caractéristiques du
+            produit, le fournisseur associé et son pays d’origine… Enfin, on a une condition filtre :
+            uniquement les fournisseurs situés en France, et les résultats sont regroupés et triés
+            par année.
+            </p>
+            <!--pas de tabulation car pre conserve les whitespace-->
+            <div class="code_resultat">
+                <pre>
+SELECT YEAR(Commande.DateCde) AS AnneeVente,
+CCUR(SUM(((Produit.CoutAchat * Categorie.CoefMarge)
+*( 1 - DetailCommande.[Remise (%)]))
+* DetailCommande.Quantité)) AS CAFournisseurFR
+FROM
+((((Categorie INNER JOIN Produit ON Categorie.CodeCateg = Produit.CodeCateg)
+INNER JOIN DetailCommande
+ON DetailCommande.[Réf produit] = Produit.RefProd)
+INNER JOIN Commande ON Commande.[N° commande] = DetailCommande.[N° commande] )
+INNER JOIN Fournisseur ON Produit.NoFour = Fournisseur.NoFour)
+INNER JOIN Pays
+ON Fournisseur.NoPays = Pays.NoPays
+WHERE Pays.PaysFR = "France"
+GROUP BY YEAR(Commande.DateCde)
+ORDER BY YEAR(Commande.DateCde);
+                </pre>
+                <img src="assets/img/M3_R1.png" alt="resultat de la requete 1">
+            </div>
+        </div>
+        <div class="contenu bloc2">
+            <h2>Énoncé</h2>
+            <p>
+            On veut indiquer le taux de produits qui n’ont jamais été commandé. Le but est
+            d’identifier la part du catalogue qui n’a jamais été vendue depuis la création de la base
+            de données. Cet indicateur permet de repérer les produits qui ne trouvent pas leur
+            public et d’optimiser l’offre commerciale.
+            </p>
+            <h2>Construction</h2>
+            <p>
+            Pour cette requête nous avons procédés en deux étapes principales. D’abord,
+            une sous‑requête compte le nombre total de produits disponibles dans la table
+            Produit. Ensuite, une autre sous‑requête compte uniquement les produits dont la
+            référence du produit n’apparaît dans aucune commande, c’est‑à‑dire ceux qui n’ont
+            jamais été vendus. Ces deux résultats sont ensuite combinés pour calculer un ratio : le
+            nombre de produits jamais commandés divisé par le nombre total de produits. Le
+            résultat final affiche donc trois informations : le nombre total de produits, le nombre de
+            produits jamais vendus, et le taux correspondant
+            </p>
+            <div class="code_resultat">
+                <pre>
+SELECT TotalProduits.NbProduitsTotal,
+ProduitsNonCommandes.NbProduitsJamaisCommandes,
+ProduitsNonCommandes.NbProduitsJamaisCommandes1
+/TotalProduits.NbProduitsTotal 
+AS TauxProduitsJamaisCommandes
+FROM (SELECT Count() AS NbProduitsTotal FROM Produit)
+AS TotalProduits, (SELECT Count(*)
+AS NbProduitsJamaisCommandes
+FROM Produit WHERE RefProd
+NOT IN (SELECT [Réf produit] FROM DetailCommande ))
+AS ProduitsNonCommandes;
+                </pre>
+                <img src="assets/img/M3_R2.png" alt="resultat de la requete 2">
+            </div>
+        </div>
+        <div class="contenu bloc3">
+            <h2>Énoncé</h2>
+            <p>
+            Cet indicateur permet de voir, chaque année, combien les produits marins rapportent,
+            combien ils coûtent à produire, et quel bénéfice ils génèrent. Il aide à savoir si cette
+            gamme est rentable ou non.
+            </p>
+            <h2>Construction</h2>
+            <p>
+            Pour arriver a cette requête on commence par un filtrage sur la catégorie des
+            produits marins, grâce à la condition WHERE. Ensuite, on calcule le chiffre d’affaires en
+            reprenant la formule utilisé dans les précédentes requêtes. Ce montant est ensuite
+            sommé par année et converti en format monétaire avec la fonction CCUR deja utilisé
+            pls fois. Le coût de production (CoutProd) est obtenu en multipliant simplement le
+            coût d’achat par la quantité vendue. Le bénéfice est alors calculé en soustrayant le coût
+            de production du chiffre d’affaires. Enfin, plusieurs jointures sont nécessaires pour
+            relier les tables Commande, DetailCommande, Produit et Categorie, ce qui permet
+            d’accéder à toutes les informations utiles pour le calcul.
+            </p>
+            <div class="code_resultat">
+                <pre>
+SELECT YEAR(Commande.DateCde)
+AS AnneeVente, 
+CCUR(SUM(((Produit.CoutAchat
+* Categorie.CoefMarge)
+*( 1 - DetailCommande.[Remise (%)]))
+* DetailCommande.Quantité))
+AS CAProdMer, SUM(Produit.CoutAchat
+* DetailCommande.Quantité) 
+AS CoutProd, (CAProdMer-CoutProd)
+AS Benefice
+FROM Categorie 
+INNER JOIN (Commande INNER JOIN
+(Produit INNER JOIN DetailCommande
+ON Produit.RefProd =
+DetailCommande.[Réf produit])
+ON Commande.[N° commande] =
+DetailCommande.[N° commande])
+ON Categorie.CodeCateg =
+Produit.CodeCateg
+WHERE Categorie.CodeCateg=8
+GROUP BY YEAR(Commande.DateCde)
+ORDER BY YEAR(Commande.DateCde);
+                </pre>
+            <img src="assets/img/M3_R3.png" alt="resultat de la requete 3">
+            </div>        
+        </div>
+        <div class="contenu bloc4">
+            <h2>Énoncé</h2>
+            <p>
+            Cet indicateur mesure la valeur économique générée par les fournisseurs
+            européens pour Kdou année par année.
+            </p>
+            <h2>Construction</h2>
+            <p>
+            Pour pouvoir calculer le chiffre d’affaires fournisseur par année uniquement
+            pour les pays membres de l’UE ils nous a d’abord fallu identifier les tables nécessaires :
+            Catégorie Produit, DetailCommande, Commande, Fournisseur et Pays. Les jointures ont
+            été établies pour relier ces tables afin de croiser toutes les informations utiles. Le calcul
+            a ensuite été fait de la meme manière que nos précédentes requêtes. Enfin, un filtrage
+            (WHERE) a été appliqué pour ne retenir que les fournisseurs européens, ainsi qu’un
+            regroupement par année pour obtenir une vision chronologique.
+            </p>
+            <div class="code_resultat">
+                <pre>
+SELECT YEAR(Commande.DateCde) AS AnneeVente,
+CCUR(SUM(((Produit.CoutAchat * Categorie.CoefMarge)
+*( 1 - DetailCommande.[Remise (%)]))
+* DetailCommande.Quantité)) AS CAFournisseurEUR
+FROM ((((Categorie INNER JOIN Produit
+ON Categorie.CodeCateg = Produit.CodeCateg)
+INNER JOIN DetailCommande
+ON DetailCommande.[Réf produit] = Produit.RefProd)
+INNER JOIN Commande ON Commande.[N° commande]
+= DetailCommande.[N° commande])
+INNER JOIN Fournisseur ON Produit.NoFour
+= Fournisseur.NoFour)
+INNER JOIN Pays ON Fournisseur.NoPays
+= Pays.NoPays
+WHERE Pays.UE = "Membre"
+GROUP BY YEAR(Commande.DateCde)
+ORDER BY YEAR(Commande.DateCde);
+                </pre>
+                <img src="assets/img/M3_R4.png" alt="resultat de la requete 4">
+            </div>
+        </div>
+    </main>
+</body>
+</html>

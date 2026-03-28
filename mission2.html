@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission 2 du rapport de la base de donnée Kdou</title>
+    <link rel="stylesheet" href="assets/style.css" type="text/css">
+</head>
+<body>
+    <header>
+        <h1>Mission 2</h1>
+        <nav>
+            <label for="toggle">☰</label>
+            <input type="checkbox" id="toggle">
+            <ul>
+                <li><a href="accueil.html">Accueil</a></li>
+                <li><a href="mission1.html">Mission 1</a></li>
+                <li><a href="mission2.html">Mission 2</a></li>
+                <li><a href="mission3.html">Mission 3</a></li>
+                <li><a href="conclusion.html">Conclusion</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <h2>Contexte</h2>
+        <p>
+        Durant cette deuxième mission, nous avons pris en main la base de données
+        fournies par Kdou à travers, cette fois ci, le logiciel Low Code Access. Nous avons ainsi
+        eu l’occasion de soumettre des requêtes afin d’étudier et explorer cette base de
+        données. Pour les réaliser, nous avons privilégiés de créer nos requêtes en langage
+        SQL. Cependant, l’interface QBE a été d’une grande aide pour les requêtes plus
+        complexes car elle offre une meilleure visibilité.
+        </p>
+        <nav>
+            <label for="btn1">Requete 1</label>
+            <label for="btn2">Requete 2</label>
+            <label for="btn3">Requete 3</label>
+            <label for="btn4">Requete 4</label>    
+        </nav>
+        <input type="radio" name="btn" id="btn1" checked>
+        <input type="radio" name="btn" id="btn2">
+        <input type="radio" name="btn" id="btn3">
+        <input type="radio" name="btn" id="btn4">
+
+        <div class="contenu bloc1">
+            <p>On souhaite connaître les catégories de produits vendus par les fournisseurs américains</p>
+            <!--pas de tabulation car pre conserve les whitespace-->
+            <div class="code_resultat">
+                <pre>
+SELECT DISTINCT Categorie.CodeCateg, Categorie.NomCateg, Pays
+FROM Fournisseur INNER JOIN (Categorie INNER JOIN Produit
+ON Categorie.CodeCateg = Produit.CodeCateg) 
+ON Fournisseur.NoFour = Produit.NoFour
+WHERE pays = "Etats-Unis";
+                </pre>
+                <img src="assets/img/M2_R1.png" alt="resultat de la requete 1">
+            </div>
+        </div>
+        <div class="contenu bloc2">
+            <p>On souhaite identifier les produits conditionnés dans du carton ou dans du verre.</p>
+            <div class="code_resultat">
+                <pre>
+SELECT NomProd, QteParUnit
+FROM Produit
+WHERE QteParUnit LIKE "*carton*" 
+OR QteParUnit LIKE "*verre*";
+                </pre>
+                <img src="assets/img/M2_R2.png" alt="resultat de la requete 2">
+            </div>
+        </div>
+        <div class="contenu bloc3">
+            <p>On cherche à savoir quels sont clients qui n’ont pas encore passé de commandes.</p>
+            <div class="code_resultat">
+                <pre>
+SELECT DISTINCT Clientele.CodeCli, Societe, MailCli
+FROM Clientele
+LEFT JOIN Commande ON Clientel.CodeCli = Commande.CodeCli
+WHERE [N°commande] IS NULL;
+                </pre>
+            <img src="assets/img/M2_R3.png" alt="resultat de la requete 3">
+            </div>        
+        </div>
+        <div class="contenu bloc4">
+            <p>On cherche à trouver les 5 dernières commandes du client Max Deschamps</p>
+            <div class="code_resultat">
+                <pre>
+SELECT TOP 5 DateCde,Contact
+FROM Commande INNER JOIN Clientele ON Commande.CodeCli = Clientele.CodeCli
+WHERE Contact = "Max Deschamps"
+ORDER BY DateCde DESC;
+                </pre>
+                <img src="assets/img/M2_R4.png" alt="resultat de la requete 4">
+            </div>
+        </div>
+    </main>
+</body>
+</html>
